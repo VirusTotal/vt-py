@@ -18,6 +18,15 @@ and automate your workflow quickly and efficiently.
 * Manipulate your VirusTotal Graphs
 * And much more ...
 
+## Requirements
+
+* Python 3.7+
+* **Post-Quantum Cryptography (PQC) TLS:** `vt-py` delegates TLS negotiation to the underlying Python `ssl` module without pinning TLS curves or ciphers. To negotiate hybrid post-quantum key exchange (`X25519MLKEM768`) with the VirusTotal API, run `vt-py` on a Python runtime linked against **OpenSSL 3.5+**. You can verify your runtime's OpenSSL version with:
+
+  ```sh
+  python3 -c "import ssl; print(ssl.OPENSSL_VERSION)"
+  ```
+
 For more information about how to use *vt-py* visit the [documentation](https://virustotal.github.io/vt-py/) page.
 
 You may also want to take a look at some of our [example scripts](https://github.com/VirusTotal/vt-py/tree/master/examples),

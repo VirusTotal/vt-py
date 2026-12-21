@@ -106,7 +106,6 @@ def main():
   parser.add_argument(
       "--path",
       required=True,
-      type=argparse.FileType("r"),
       help="path to the file containing the domains and IPs.",
   )
   parser.add_argument(
@@ -119,12 +118,13 @@ def main():
 
   loop = asyncio.get_event_loop()
   tasks = []
-  for n in args.path:
-    tasks.append(
-        loop.create_task(
-            get_netloc_report_relationships(loop, args.apikey, n.strip())
-        )
-    )
+  with open(args.path, encoding="utf-8") as f:
+    for n in f:
+      tasks.append(
+          loop.create_task(
+              get_netloc_report_relationships(loop, args.apikey, n.strip())
+          )
+      )
 
   # Wait until all tasks are completed.
   loop.run_until_complete(asyncio.gather(*tasks))

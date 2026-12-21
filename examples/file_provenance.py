@@ -47,12 +47,12 @@ async def main():
   parser.add_argument(
       '--path',
       required=True,
-      type=argparse.FileType('rb'),
       help='path to the file check.',
   )
   args = parser.parse_args()
 
-  file_hash = hashlib.sha256(args.path.read()).hexdigest()
+  with open(args.path, 'rb') as f:
+    file_hash = hashlib.sha256(f.read()).hexdigest()
 
   try:
     monitor, nslr, signature, tags, trusted = await get_provenance_info(
@@ -81,6 +81,4 @@ async def main():
 
 
 if __name__ == '__main__':
-  loop = asyncio.get_event_loop()
-  loop.run_until_complete(main())
-  loop.close()
+  asyncio.run(main())

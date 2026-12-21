@@ -24,8 +24,9 @@ async def get_urls_to_enqueue(queue, path, url):
     await queue.put(url)
     return
 
-  for u in path:
-    await queue.put(u.strip())
+  with open(path, encoding="utf-8") as f:
+    for u in f:
+      await queue.put(u.strip())
 
 
 async def enqueue_urls(queue, apikey):
@@ -52,14 +53,13 @@ async def main():
   group = parser.add_mutually_exclusive_group(required=True)
   group.add_argument(
       "--path",
-      type=argparse.FileType("r"),
       help="path to a file containing a list of URLs to scan.",
   )
   group.add_argument("--url", help="URL to scan.")
   args = parser.parse_args()
 
   queue = asyncio.Queue()
-  asyncio.create_task(get_urls_to_enqueue(queue, args.path, args.url))
+  await get_urls_to_enqueue(queue, args.path, args.url)
 
   worker_tasks = []
   for _ in range(args.workers):

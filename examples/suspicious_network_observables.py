@@ -77,7 +77,7 @@ async def get_netloc_relationship(apikey, netloc, rel_type):
       return None, 0, ""
 
 
-async def get_netloc_report_relationships(loop, apikey, netloc):
+async def get_netloc_report_relationships(apikey, netloc):
   """Gets report and relationships for a given network location."""
   if not netloc:
     return
@@ -90,14 +90,14 @@ async def get_netloc_report_relationships(loop, apikey, netloc):
       "referrer_files",
   ]:
     tasks.append(
-        loop.create_task(get_netloc_relationship(apikey, netloc, rel_type))
+        asyncio.create_task(get_netloc_relationship(apikey, netloc, rel_type))
     )
 
   results = await asyncio.gather(*tasks, return_exceptions=True)
   print_results(results, netloc)
 
 
-def main():
+async def main():
   parser = argparse.ArgumentParser(
       description="Get suspicious sightings related to a network observable."
   )
@@ -116,20 +116,18 @@ def main():
   )
   args = parser.parse_args()
 
-  loop = asyncio.get_event_loop()
   tasks = []
   with open(args.path, encoding="utf-8") as f:
     for n in f:
       tasks.append(
-          loop.create_task(
-              get_netloc_report_relationships(loop, args.apikey, n.strip())
+          asyncio.create_task(
+              get_netloc_report_relationships(args.apikey, n.strip())
           )
       )
 
   # Wait until all tasks are completed.
-  loop.run_until_complete(asyncio.gather(*tasks))
-  loop.close()
+  await asyncio.gather(*tasks)
 
 
 if __name__ == "__main__":
-  main()
+  asyncio.run(main())

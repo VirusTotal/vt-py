@@ -59,7 +59,7 @@ async def main():
   args = parser.parse_args()
 
   queue = asyncio.Queue()
-  asyncio.create_task(get_urls_to_enqueue(queue, args.path, args.url))
+  await get_urls_to_enqueue(queue, args.path, args.url)
 
   worker_tasks = []
   for _ in range(args.workers):

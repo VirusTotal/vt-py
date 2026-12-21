@@ -30,3 +30,21 @@ Once you have the code you can install it with:
 .. code-block:: sh
 
     $ pip install .
+
+Requirements
+============
+
+``vt-py`` requires Python 3.7.0+.
+
+Post-Quantum Cryptography (PQC) TLS
+-----------------------------------
+
+``vt-py`` delegates TLS negotiation to the underlying Python ``ssl`` module
+without pinning TLS curves or ciphers. To negotiate hybrid post-quantum key
+exchange (``X25519MLKEM768``) with the VirusTotal API, use a Python runtime
+linked against **OpenSSL 3.5+**. You can verify the OpenSSL version linked to
+your Python interpreter with:
+
+.. code-block:: sh
+
+    $ python3 -c "import ssl; print(ssl.OPENSSL_VERSION)"

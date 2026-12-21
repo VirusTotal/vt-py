@@ -44,7 +44,13 @@
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
               <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
 <ul class="current">
-<li class="toctree-l1 current"><a class="current reference internal" href="#">How to install</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">How to install</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#requirements">Requirements</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#post-quantum-cryptography-pqc-tls">Post-Quantum Cryptography (PQC) TLS</a></li>
+</ul>
+</li>
+</ul>
+</li>
 <li class="toctree-l1"><a class="reference internal" href="overview.html">Overview</a></li>
 <li class="toctree-l1"><a class="reference internal" href="quickstart.html">Quickstart</a></li>
 <li class="toctree-l1"><a class="reference internal" href="apireference.html">API reference</a></li>
@@ -97,6 +103,21 @@ $<span class="w"> </span><span class="nb">cd</span><span class="w"> </span>vt-py
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>$<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>.
 </pre></div>
 </div>
+<section id="requirements">
+<h2>Requirements<a class="headerlink" href="#requirements" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">vt-py</span></code> requires Python 3.7.0+.</p>
+<section id="post-quantum-cryptography-pqc-tls">
+<h3>Post-Quantum Cryptography (PQC) TLS<a class="headerlink" href="#post-quantum-cryptography-pqc-tls" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">vt-py</span></code> delegates TLS negotiation to the underlying Python <code class="docutils literal notranslate"><span class="pre">ssl</span></code> module
+without pinning TLS curves or ciphers. To negotiate hybrid post-quantum key
+exchange (<code class="docutils literal notranslate"><span class="pre">X25519MLKEM768</span></code>) with the VirusTotal API, use a Python runtime
+linked against <strong>OpenSSL 3.5+</strong>. You can verify the OpenSSL version linked to
+your Python interpreter with:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>$<span class="w"> </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">&quot;import ssl; print(ssl.OPENSSL_VERSION)&quot;</span>
+</pre></div>
+</div>
+</section>
+</section>
 </section>
 
 

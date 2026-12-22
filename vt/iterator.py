@@ -145,14 +145,15 @@ class Iterator:
       raise StopIteration() from exc
 
   async def __anext__(self) -> Object:
-    if self._limit and self._count == self._limit:
+    if self._limit is not None and self._count >= self._limit:
       raise StopAsyncIteration()
-    if not self._items and (self.cursor or self._count == 0):
-      self._items, self._meta = await self._get_batch_async()
+    while not self._items:
+      if self._meta is not None and not self._server_cursor:
+        raise StopAsyncIteration()
+      skip = self._batch_cursor if self._meta is None else 0
+      self._items, self._meta = await self._get_batch_async(skip)
       self._server_cursor = self._meta.pop("cursor", None)
-      self._batch_cursor = 0
-    if not self._items and not self._server_cursor:
-      raise StopAsyncIteration()
+      self._batch_cursor = skip
     item = self._items.pop(0)
     self._count += 1
     self._batch_cursor += 1
@@ -177,9 +178,10 @@ class Iterator:
     """
     if self._meta is None:
       # Load the first batch of items in order to retrieve the meta info.
-      self._items, self._meta = await self._get_batch_async()
+      skip = self._batch_cursor
+      self._items, self._meta = await self._get_batch_async(skip)
       self._server_cursor = self._meta.pop("cursor", None)
-      self._batch_cursor = 0
+      self._batch_cursor = skip
     return self._meta
 
   @property

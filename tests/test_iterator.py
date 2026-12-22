@@ -203,3 +203,59 @@ def test_apierror_iterator(httpserver):
 
     assert e.value.code == "ClientError"
     assert json.loads(e.value.message)["data"] == expected_error["data"]
+
+
+def test_cursor_resume_skips_batch_offset(httpserver):
+  """Tests resuming an iterator from a server_cursor-batch_cursor string."""
+  httpserver.expect_ordered_request(
+      "/api/v3/dummy_collection/foo",
+      method="GET",
+      query_string="cursor=page1",
+      headers={"X-Apikey": "dummy_api_key"},
+  ).respond_with_json(
+      {
+          "data": [
+              {"id": "dummy_id_1", "type": "dummy_type", "attributes": {}},
+              {"id": "dummy_id_2", "type": "dummy_type", "attributes": {}},
+              {"id": "dummy_id_3", "type": "dummy_type", "attributes": {}},
+          ],
+          "meta": {"cursor": "page2"},
+      }
+  )
+  with new_client(httpserver) as client:
+    it = client.iterator("/dummy_collection/foo", cursor="page1-1", limit=2)
+    ids = [obj.id for obj in it]
+    assert ids == ["dummy_id_2", "dummy_id_3"]
+    assert it.cursor == "page2-3"
+
+
+def test_limit_zero_returns_no_items(httpserver):
+  """Tests that limit=0 yields no items without issuing requests."""
+  with new_client(httpserver) as client:
+    it = client.iterator("/dummy_collection/foo", limit=0)
+    assert list(it) == []
+
+
+def test_empty_batch_with_cursor_advances(httpserver):
+  """Tests that an empty page with a continuation cursor advances cleanly."""
+  httpserver.expect_ordered_request(
+      "/api/v3/dummy_collection/foo",
+      method="GET",
+      headers={"X-Apikey": "dummy_api_key"},
+  ).respond_with_json({"data": [], "meta": {"cursor": "page2"}})
+  httpserver.expect_ordered_request(
+      "/api/v3/dummy_collection/foo",
+      method="GET",
+      query_string="cursor=page2",
+      headers={"X-Apikey": "dummy_api_key"},
+  ).respond_with_json(
+      {
+          "data": [
+              {"id": "dummy_id_4", "type": "dummy_type", "attributes": {}},
+          ],
+          "meta": {},
+      }
+  )
+  with new_client(httpserver) as client:
+    it = client.iterator("/dummy_collection/foo", limit=5)
+    assert [obj.id for obj in it] == ["dummy_id_4"]

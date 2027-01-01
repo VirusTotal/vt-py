@@ -636,8 +636,9 @@ class Client:
 
     The endpoint specified must return an object, not a collection. This
     means that get_object can be used with endpoints like /files/{file_id}
-    and /urls/{url_id}, which return an individual object but not with
-    /comments, which returns a collection of objects.
+    and /urls/{url_id}, which return an individual object, but not with
+    collection or relationship endpoints like /comments or
+    /ip_addresses/{ip}/resolutions. Use :func:`iterator` for collections.
 
     :param path: Path to API endpoint, can contain format placeholders {}.
     :param path_args: A variable number of arguments that are put into any
@@ -813,8 +814,10 @@ class Client:
   ) -> Iterator:
     """Returns an iterator for the collection specified by the given path.
 
-    The endpoint specified by path must return a collection of objects. An
-    example of such an endpoint are /comments and /intelligence/search.
+    The endpoint specified by path must return a collection of objects, such as
+    /comments, /intelligence/search, or relationship endpoints like
+    /ip_addresses/{ip}/resolutions. Use :func:`get_object` for endpoints that
+    return a single object.
 
     :param path: Path to API endpoint returning a collection.
     :param path_args: A variable number of arguments that are put into any

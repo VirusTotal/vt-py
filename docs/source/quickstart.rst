@@ -84,6 +84,23 @@ The returned object contains the URL attributes. Some examples:
 {'harmless': 61, 'malicious': 0, 'suspicious': 1, 'timeout': 0, 'undetected': 8}
 
 
+Iterate over a collection
+-------------------------
+
+Use :meth:`vt.Client.get_object` only with endpoints that return a single
+object, such as `/files/{id}` or `/urls/{id}`. Endpoints that return a
+collection of objects, including `/comments`, `/intelligence/search`, and
+relationship endpoints such as `/ip_addresses/{ip}/resolutions`, must be read
+with :meth:`vt.Client.iterator` instead:
+
+>>> for resolution in client.iterator("/ip_addresses/1.1.1.1/resolutions", limit=10):
+...     print(resolution.host_name)
+
+If `limit` is omitted, the iterator keeps fetching batches until the end of
+the collection. See :class:`vt.Iterator` for async iteration and cursor
+resumption.
+
+
 Scan a file
 -----------
 
